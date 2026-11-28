@@ -37,6 +37,7 @@ else if(v==="lobby"){h+=isHost?`<small>Share this code:</small><div class=code>$
 h+=`<h2>Players (${S.players.length})</h2>`+S.players.map(p=>`<div class=row>${esc(p.name)}</div>`).join("");
 if(isHost)h+=`<h2>Categories</h2><div class=chips>${CATS.map(c=>`<button class="${sel.has(c)?"on":""}" onclick="tog('${c}')">${c}</button>`).join("")}</div>
 <h2>Questions: ${nQ}</h2><input type=range min=5 max=30 step=5 value=${nQ} oninput="nQ=+this.value;render()" style="padding:0"><button class=p onclick="start()">Start game</button>`;}
+else if(v==="ready")h+=`<h2 style="text-align:center">Get ready!</h2><div class=code>${S.s}</div><p style="text-align:center"><small>${S.n} questions · faster answers score more</small></p>`;
 else if(v==="q"){const q=S.q;h=`<div class=cat>${q.cat} · ${q.i+1}/${q.n}</div><div class=bar id=bar style="width:100%"></div><h2>${esc(q.q)}</h2>`+
 q.opts.map((o,i)=>`<button class="opt ${S.done?(i===S.correct?"ok":(i===S.pick?"bad":"")):(i===S.pick?"on":"")}" ${S.done||S.pick!=null?"disabled":""} onclick="pick(${i})">${esc(o)}</button>`).join("")+
 (S.done?`<h2>${S.pick===S.correct?"✅ Correct!":"❌ Nope"}</h2>`+board(S.res):(S.cd?`<h2>⏳ Everyone's in! Revealing in ${S.cd}…</h2>`:(S.pick!=null?"<small>Locked in – waiting for others…</small>":"")));}
@@ -60,7 +61,7 @@ c.on("close",()=>{conns=conns.filter(x=>x!==c);if(S.view==="lobby"){delete hs.pl
 function bc(m){conns.forEach(c=>c.open&&c.send(m));on(m)}
 function hostMsg(id,m,c){if(m.t==="join"){if(S.view!=="lobby"){c.send({t:"busy"});return}hs.players[id]={name:m.name.slice(0,14),score:0};S.players=plist();bc({t:"lobby",players:S.players});render()}
 else if(m.t==="ans")ansIn(id,m.i)}
-function start(){hs.deck=sh(Q.filter(q=>sel.has(q[0]))).slice(0,nQ);Object.values(hs.players).forEach(p=>p.score=0);hs.i=-1;next()}
+function start(){if(hs.starting)return;hs.deck=sh(Q.filter(q=>sel.has(q[0]))).slice(0,nQ);Object.values(hs.players).forEach(p=>p.score=0);hs.i=-1;if(hs.starting)return;hs.starting=true;let s=5;bc({t:"gs",s,n:hs.deck.length});hs.gst=setInterval(()=>{s--;if(s>0)bc({t:"gs",s,n:hs.deck.length});else{clearInterval(hs.gst);hs.starting=false;next()}},1000)}
 function next(){hs.i++;if(hs.i>=hs.deck.length){bc({t:"end",res:plist()});return}
 const [cat,q,o,c]=hs.deck[hs.i],opts=sh(o.map((x,i)=>[x,i==c]));hs.correct=opts.findIndex(x=>x[1]);hs.ans={};hs.t0=Date.now();hs.cdOn=false;hs.revealed=false;clearInterval(hs.cdt);
 bc({t:"q",cat,q,opts:opts.map(x=>x[0]),i:hs.i,n:hs.deck.length,dur:DUR});clearTimeout(hs.tm);hs.tm=setTimeout(reveal,DUR*1000+300)}
@@ -76,12 +77,13 @@ c.on("open",()=>c.send({t:"join",name:me.name}));c.on("data",on);c.on("close",()
 function on(m){if(m.t==="lobby"){S={view:"lobby",players:m.players}}
 else if(m.t==="busy"){S={view:"home",err:"Game already in progress"}}
 else if(m.t==="q"){S={view:"q",q:m,pick:null,done:false};tick(m.dur)}
+else if(m.t==="gs"){S={view:"ready",s:m.s,n:m.n}}
 else if(m.t==="cd"){S.cd=m.s}
 else if(m.t==="rev"){S.cd=0;S.done=true;S.correct=m.correct;S.res=m.res;clearInterval(S.iv)}
 else if(m.t==="end"){S={view:"end",res:m.res}}render()}
 function pick(i){S.pick=i;isHost?ansIn("host",i):conns[0].send({t:"ans",i});render()}
 function tick(d){clearInterval(S.iv);const t0=Date.now(),iv=S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
-const VER="v4",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
+const VER="v5",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
 addEventListener("appinstalled",()=>{S.msg="Installed!";standaloneFix()});
 function standaloneFix(){if(S.view==="home")render()}

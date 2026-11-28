@@ -39,11 +39,16 @@ if(isHost)h+=`<h2>Categories</h2><div class=chips>${CATS.map(c=>`<button class="
 <h2>Questions: ${nQ}</h2><input type=range min=5 max=30 step=5 value=${nQ} oninput="nQ=+this.value;render()" style="padding:0"><button class=p onclick="start()">Start game</button>`;}
 else if(v==="q"){const q=S.q;h=`<div class=cat>${q.cat} · ${q.i+1}/${q.n}</div><div class=bar id=bar style="width:100%"></div><h2>${esc(q.q)}</h2>`+
 q.opts.map((o,i)=>`<button class="opt ${S.done?(i===S.correct?"ok":(i===S.pick?"bad":"")):(i===S.pick?"on":"")}" ${S.done||S.pick!=null?"disabled":""} onclick="pick(${i})">${esc(o)}</button>`).join("")+
-(S.done?`<h2>${S.pick===S.correct?"✅ Correct!":"❌ Nope"}</h2>`+board(S.res):(S.pick!=null?"<small>Locked in – waiting for others…</small>":""));}
-else if(v==="end")h+=`<h2>🏆 Final results</h2>`+board(S.res)+(isHost?`<button class=p onclick="S.view='lobby';bc({t:'lobby',players:plist()});render()">Back to lobby</button>`:"");
+(S.done?`<h2>${S.pick===S.correct?"✅ Correct!":"❌ Nope"}</h2>`+board(S.res):(S.cd?`<h2>⏳ Everyone's in! Revealing in ${S.cd}…</h2>`:(S.pick!=null?"<small>Locked in – waiting for others…</small>":"")));}
+else if(v==="end")h+=`<h2>🏆 Final results</h2>`+board(S.res,true)+(isHost?`<button class=p onclick="S.view='lobby';bc({t:'lobby',players:plist()});render()">Back to lobby</button>`:"");
 a.innerHTML=h}
-const board=r=>[...r].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class=row><span>${i+1}. ${esc(p.name)}</span><span>${p.score}${p.d?` <small>+${p.d}</small>`:""}</span></div>`).join("");
-const plist=()=>Object.values(hs.players).map(p=>({name:p.name,score:p.score,d:0}));
+const myId=()=>isHost?"host":(peer&&peer.id);
+const rk=(r,p)=>1+r.filter(x=>x.score>p.score).length;
+const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const board=(r,fin)=>{const me=r.find(p=>p.id===myId()),k0=me&&rk(r,me);
+return (me?`<h2>${fin?"You finished":"You're"} ${ord(k0)} of ${r.length}${k0===1?" 🥇":""}</h2>`:"")+[...r].sort((a,b)=>b.score-a.score).map(p=>{const k=rk(r,p),ar=p.pr?(p.pr>k?" <span style=color:#2ecc71>▲</span>":p.pr<k?" <span style=color:#e74c3c>▼</span>":""):"";
+return `<div class=row style="${p.id===myId()?"outline:2px solid var(--acc)":""}"><span>${k}. ${esc(p.name)}${ar}</span><span>${p.score}${p.d?` <small>+${p.d}</small>`:""}</span></div>`}).join("")};
+const plist=()=>Object.entries(hs.players).map(([id,p])=>({id,name:p.name,score:p.score,d:0}));
 function tog(c){sel.has(c)?sel.delete(c):sel.add(c);if(!sel.size)sel.add(c);render()}
 function nm(){me.name=($("nm").value||"Player").trim();return me.name}
 // ---- host ----
@@ -57,12 +62,12 @@ function hostMsg(id,m,c){if(m.t==="join"){if(S.view!=="lobby"){c.send({t:"busy"}
 else if(m.t==="ans")ansIn(id,m.i)}
 function start(){hs.deck=sh(Q.filter(q=>sel.has(q[0]))).slice(0,nQ);Object.values(hs.players).forEach(p=>p.score=0);hs.i=-1;next()}
 function next(){hs.i++;if(hs.i>=hs.deck.length){bc({t:"end",res:plist()});return}
-const [cat,q,o,c]=hs.deck[hs.i],opts=sh(o.map((x,i)=>[x,i==c]));hs.correct=opts.findIndex(x=>x[1]);hs.ans={};hs.t0=Date.now();
+const [cat,q,o,c]=hs.deck[hs.i],opts=sh(o.map((x,i)=>[x,i==c]));hs.correct=opts.findIndex(x=>x[1]);hs.ans={};hs.t0=Date.now();hs.cdOn=false;hs.revealed=false;clearInterval(hs.cdt);
 bc({t:"q",cat,q,opts:opts.map(x=>x[0]),i:hs.i,n:hs.deck.length,dur:DUR});clearTimeout(hs.tm);hs.tm=setTimeout(reveal,DUR*1000+300)}
-function ansIn(id,i){if(hs.ans[id]!=null||hs.revealed)return;hs.ans[id]=[i,Date.now()];if(Object.keys(hs.ans).length>=Object.keys(hs.players).length)reveal()}
-function reveal(){clearTimeout(hs.tm);if(hs.rev===hs.i)return;hs.rev=hs.i;
+function ansIn(id,i){if(hs.ans[id]!=null||hs.revealed)return;hs.ans[id]=[i,Date.now()];if(Object.keys(hs.ans).length>=Object.keys(hs.players).length&&!hs.cdOn){hs.cdOn=true;let s=3;bc({t:"cd",s});hs.cdt=setInterval(()=>{s--;if(s>0)bc({t:"cd",s});else reveal()},1000)}}
+function reveal(){clearTimeout(hs.tm);clearInterval(hs.cdt);if(hs.rev===hs.i)return;hs.rev=hs.i;hs.revealed=true;const pr={};if(hs.i>0)for(const id in hs.players)pr[id]=1+Object.values(hs.players).filter(x=>x.score>hs.players[id].score).length;
 for(const [id,p]of Object.entries(hs.players)){p.d=0;const a=hs.ans[id];if(a&&a[0]===hs.correct){p.d=500+Math.round(500*Math.max(0,1-(a[1]-hs.t0)/(DUR*1000)));p.score+=p.d}}
-bc({t:"rev",correct:hs.correct,res:Object.values(hs.players).map(p=>({name:p.name,score:p.score,d:p.d}))});setTimeout(next,4500)}
+bc({t:"rev",correct:hs.correct,res:Object.entries(hs.players).map(([id,p])=>({id,name:p.name,score:p.score,d:p.d,pr:pr[id]}))});setTimeout(next,4500)}
 // ---- client ----
 function join(){nm();const code=$("cd").value.trim().toUpperCase();if(code.length!==4)return;peer=new Peer();
 peer.on("error",e=>{S={view:"home",err:"Couldn't connect ("+e.type+")"};render()});
@@ -71,11 +76,12 @@ c.on("open",()=>c.send({t:"join",name:me.name}));c.on("data",on);c.on("close",()
 function on(m){if(m.t==="lobby"){S={view:"lobby",players:m.players}}
 else if(m.t==="busy"){S={view:"home",err:"Game already in progress"}}
 else if(m.t==="q"){S={view:"q",q:m,pick:null,done:false};tick(m.dur)}
-else if(m.t==="rev"){S.done=true;S.correct=m.correct;S.res=m.res;clearInterval(S.iv)}
+else if(m.t==="cd"){S.cd=m.s}
+else if(m.t==="rev"){S.cd=0;S.done=true;S.correct=m.correct;S.res=m.res;clearInterval(S.iv)}
 else if(m.t==="end"){S={view:"end",res:m.res}}render()}
 function pick(i){S.pick=i;isHost?ansIn("host",i):conns[0].send({t:"ans",i});render()}
 function tick(d){clearInterval(S.iv);const t0=Date.now(),iv=S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
-const VER="v3",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
+const VER="v4",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
 addEventListener("appinstalled",()=>{S.msg="Installed!";standaloneFix()});
 function standaloneFix(){if(S.view==="home")render()}

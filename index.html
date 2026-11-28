@@ -18,7 +18,7 @@ button.opt{text-align:left}button.ok{background:var(--ok);color:#000}button.bad{
 .code{font-size:54px;letter-spacing:8px;text-align:center;font-weight:800;color:var(--acc)}
 .bar{height:8px;background:var(--acc);border-radius:4px;transition:width .2s linear}.cat{color:var(--acc);font-weight:700}
 .chips button{display:inline-block;width:auto;padding:8px 12px;margin:3px}.chips .on{background:var(--acc);color:#000}
-small{opacity:.7}#upd{position:fixed;bottom:10px;left:10px;right:10px;display:none}
+small{opacity:.7}.nm{display:flex;gap:8px}.nm input{flex:1;min-width:0}.nm button{width:auto;padding:14px 18px}.back{width:auto;padding:8px 14px;margin:0 0 6px;font-size:15px;background:transparent}.lite{background:transparent;border:1px solid #4b3a9a;font-size:14px;padding:8px;margin-top:14px;opacity:.8}.opt.on{background:var(--acc);color:#000}#upd{position:fixed;bottom:10px;left:10px;right:10px;display:none}
 </style></head><body>
 <div id="app"></div><button id="upd" class="p" onclick="checkUpdate();this.style.display='none'">Update available – tap to install</button>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -394,71 +394,209 @@ A("Famous People",[
 ["Who has won the most Ballon d'Or awards?","Lionel Messi","Cristiano Ronaldo","Johan Cruyff","Michel Platini"],
 ["Who won the Nobel Peace Prize in 2014 as a teenage activist?","Malala Yousafzai","Greta Thunberg","Wangari Maathai","Ellen Johnson Sirleaf"]]);
 
+// ===== ROUND 5 =====
+A("Geography",[
+["The Panama Canal connects which two oceans?","Atlantic and Pacific","Atlantic and Indian","Pacific and Indian","Arctic and Atlantic"],
+["Which city is nicknamed 'the Eternal City'?","Rome","Athens","Jerusalem","Cairo"],
+["Which is the largest US state by area?","Alaska","Texas","California","Montana"],
+["The Amazon rainforest is mostly in which country?","Brazil","Peru","Colombia","Bolivia"]]);
+A("Music",[
+["Who composed the opera 'The Magic Flute'?","Mozart","Verdi","Wagner","Puccini"],
+["Bono is the lead singer of which band?","U2","Coldplay","INXS","The Police"],
+["Who released the album 'To Pimp a Butterfly'?","Kendrick Lamar","Kanye West","Drake","J. Cole"],
+["Who is known as the 'Queen of Soul'?","Aretha Franklin","Whitney Houston","Diana Ross","Tina Turner"]]);
+A("Science",[
+["How many elements are on the periodic table (as of 2024)?","118","108","120","112"],
+["Absolute zero is about?","−273 °C","−100 °C","−373 °C","0 °C"],
+["Rock formed from cooled lava or magma is called?","Igneous","Sedimentary","Metamorphic","Fossil"],
+["The centre of an atom is called the?","Nucleus","Orbit","Shell","Core ring"]]);
+A("History",[
+["Which civilisation built Machu Picchu?","Inca","Aztec","Maya","Olmec"],
+["Which ship carried the Pilgrims to America in 1620?","Mayflower","Santa Maria","Endeavour","Beagle"],
+["The Rosetta Stone helped decipher which writing?","Egyptian hieroglyphs","Cuneiform","Linear B","Mayan glyphs"],
+["On which island was Nelson Mandela held for 18 years?","Robben Island","Ellis Island","Alcatraz","St Helena"]]);
+A("Movies",[
+["'May the Force be with you' is from?","Star Wars","Star Trek","Dune","Avatar"],
+["Who played Wolverine in the X-Men films?","Hugh Jackman","Hugh Grant","Ryan Reynolds","Patrick Stewart"],
+["Which Pixar film is about a rat who loves to cook?","Ratatouille","Flushed Away","Zootopia","Cars"],
+["Who played Black Panther in the Marvel films?","Chadwick Boseman","Michael B. Jordan","Idris Elba","Daniel Kaluuya"]]);
+A("Sports",[
+["Length of an Olympic swimming pool?","50 m","25 m","100 m","33 m"],
+["Which country has won the most Cricket World Cups (ODI)?","Australia","India","West Indies","England"],
+["Which boxer called himself 'The Greatest'?","Muhammad Ali","Mike Tyson","Joe Frazier","Floyd Mayweather"],
+["The Masters is a major tournament in which sport?","Golf","Tennis","Snooker","Cricket"]]);
+A("Food & Drink",[
+["Feijoada is the national dish of?","Brazil","Portugal","Mexico","Argentina"],
+["Poutine comes from which country?","Canada","France","Belgium","USA"],
+["Tahini is made from?","Sesame seeds","Chickpeas","Peanuts","Sunflower seeds"],
+["The classic mojito contains which spirit?","Rum","Vodka","Gin","Tequila"]]);
+A("Animals & Nature",[
+["Which animal has the strongest bite force (commonly cited)?","Saltwater crocodile","Hippo","Great white shark","Jaguar"],
+["Largest shark species?","Whale shark","Great white","Megamouth","Tiger shark"],
+["Which bird can turn its head about 270 degrees?","Owl","Eagle","Parrot","Heron"],
+["A Komodo dragon is a type of?","Lizard","Snake","Crocodilian","Turtle"]]);
+A("Technology",[
+["Who co-founded Apple with Steve Jobs?","Steve Wozniak","Bill Gates","Paul Allen","Tim Cook"],
+["VPN stands for?","Virtual Private Network","Verified Public Network","Visual Protocol Node","Variable Peer Network"],
+["GPS stands for?","Global Positioning System","General Position Service","Global Planning Signal","Geo Pointer System"],
+["Phishing is?","Tricking people into giving up information","A type of hardware","A coding language","A backup method"]]);
+A("Art & Literature",[
+["Who wrote 'Don Quixote'?","Miguel de Cervantes","Gabriel García Márquez","Lope de Vega","Federico García Lorca"],
+["Who painted 'Girl with a Pearl Earring'?","Johannes Vermeer","Rembrandt","Frans Hals","Caravaggio"],
+["Who wrote 'War and Peace'?","Leo Tolstoy","Fyodor Dostoevsky","Ivan Turgenev","Anton Chekhov"],
+["Who wrote 'The Hitchhiker's Guide to the Galaxy'?","Douglas Adams","Terry Pratchett","Isaac Asimov","Arthur C. Clarke"]]);
+A("TV & Pop Culture",[
+["Which Netflix miniseries follows a chess prodigy?","The Queen's Gambit","The Crown","Ozark","Bridgerton"],
+["Which sitcom's gang hangs out at MacLaren's Pub?","How I Met Your Mother","Cheers","Friends","The Big Bang Theory"],
+["Which animated show features Peter Griffin?","Family Guy","American Dad","South Park","Bob's Burgers"],
+["Which series follows mob boss Tony Soprano?","The Sopranos","Goodfellas","Peaky Blinders","Boardwalk Empire"]]);
+A("Space",[
+["Which planet has the volcano Olympus Mons?","Mars","Venus","Earth","Mercury"],
+["How many moons does Mars have?","2","0","1","4"],
+["Which dog was the first animal to orbit the Earth?","Laika","Belka","Strelka","Albina"],
+["Which large galaxy is the Milky Way's nearest big neighbour?","Andromeda","Triangulum","Sombrero","Whirlpool"]]);
+A("Africa",[
+["Which country is known as the 'Land of a Thousand Hills'?","Rwanda","Burundi","Uganda","Malawi"],
+["Which river forms the border between Zambia and Zimbabwe?","Zambezi","Limpopo","Orange","Congo"],
+["The Serengeti-Mara migration is mainly which animal?","Wildebeest","Zebra","Elephant","Buffalo"],
+["Which city is nicknamed 'the City of Gold'?","Johannesburg","Kimberley","Durban","Pretoria"]]);
+A("Language & Words",[
+["Words with opposite meanings are called?","Antonyms","Synonyms","Homonyms","Acronyms"],
+["'Danke' means 'thank you' in which language?","German","Dutch","Danish","Swedish"],
+["Which language has the most speakers in total, native and second-language?","English","Mandarin","Spanish","Hindi"],
+["'Bon appétit' wishes you?","An enjoyable meal","Good luck","A good night","Good health"]]);
+A("Maths & Logic",[
+["How many sides does an octagon have?","8","6","10","12"],
+["A right triangle has sides 3 and 4. What is the hypotenuse?","5","6","7","4.5"],
+["2, 4, 8, 16, … what comes next?","32","24","30","20"],
+["What is 25% of 80?","20","25","16","40"]]);
+A("Mythology & Religion",[
+["Which Greek hero had a single vulnerable spot, his heel?","Achilles","Hercules","Perseus","Odysseus"],
+["Which Egyptian god of the dead has a jackal head?","Anubis","Horus","Thoth","Osiris"],
+["Who flew too close to the sun in Greek myth?","Icarus","Daedalus","Perseus","Bellerophon"],
+["Roman god of war?","Mars","Jupiter","Apollo","Vulcan"]]);
+A("Human Body",[
+["Which organ produces insulin?","Pancreas","Liver","Kidney","Spleen"],
+["Largest muscle in the human body?","Gluteus maximus","Quadriceps","Biceps","Heart"],
+["How many teeth does a full adult set have?","32","28","30","36"],
+["Which part of the eye adjusts how much light enters?","Iris","Cornea","Retina","Lens"]]);
+A("Inventions & Discoveries",[
+["Who developed the first smallpox vaccine?","Edward Jenner","Louis Pasteur","Jonas Salk","Robert Koch"],
+["Who discovered X-rays in 1895?","Wilhelm Röntgen","Marie Curie","Ernest Rutherford","Henri Becquerel"],
+["Who designed the 'Analytical Engine', an early mechanical computer?","Charles Babbage","Alan Turing","Ada Lovelace","John von Neumann"],
+["Who is credited with early long-distance radio telegraphy?","Guglielmo Marconi","Thomas Edison","Nikola Tesla","Samuel Morse"]]);
+A("Brands & Business",[
+["Which slogan belongs to McDonald's?","I'm lovin' it","Just do it","Think different","Have it your way"],
+["Which Danish company makes plastic building bricks?","LEGO","Playmobil","Mattel","Hasbro"],
+["Which Japanese company makes the Corolla?","Toyota","Honda","Nissan","Mazda"],
+["Which company owns YouTube?","Google (Alphabet)","Meta","Microsoft","Amazon"]]);
+A("Famous People",[
+["Who wrote 'A Brief History of Time'?","Stephen Hawking","Carl Sagan","Richard Feynman","Neil deGrasse Tyson"],
+["First woman to win a Nobel Prize?","Marie Curie","Mother Teresa","Rosalind Franklin","Ada Yonath"],
+["Which entrepreneur leads both Tesla and SpaceX?","Elon Musk","Jeff Bezos","Richard Branson","Larry Ellison"],
+["Which tennis champion is Serena Williams' older sister?","Venus Williams","Naomi Osaka","Maria Sharapova","Steffi Graf"]]);
+A("Transport & Travel",[
+["Which airline is based in Dubai?","Emirates","Qatar Airways","Etihad","Turkish Airlines"],
+["The Shinkansen 'bullet train' runs in which country?","Japan","China","South Korea","Taiwan"],
+["Which carmaker builds the Mustang?","Ford","Chevrolet","Dodge","Pontiac"],
+["Which of these countries drives on the left?","South Africa","Brazil","France","Germany"],
+["ABS in a car stands for?","Anti-lock Braking System","Automatic Brake Support","Active Balance System","Advanced Brake Sensor"],
+["The original Orient Express ran from Paris to?","Istanbul","Vienna","Athens","Rome"]]);
+
 </script>
 <script>
-const CATS=[...new Set(Q.map(q=>q[0]))],DUR=15,$=s=>document.getElementById(s);
-let peer,conns=[],isHost=false,me={name:"",id:"host"},S={view:"home"},sel=new Set(CATS),nQ=10,hs={};
+const CATS=[...new Set(Q.map(q=>q[0]))],$=s=>document.getElementById(s),VER="v8",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const hq=s=>{let h=5381;for(const c of s)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
+let seen=new Set(LS.get("qp-seen",[])),dp,wantReload=false,peer,conns=[],isHost=false,leaving=false,me={name:LS.get("qp-name","")},S={view:"home"},sel=new Set(CATS),nQ=10,dur=25,hs={};
+const saveSeen=()=>LS.set("qp-seen",[...seen]);
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function render(){const a=$("app"),v=S.view;let h="<h1>🎉 Quiz Party</h1>";
-if(v==="home")h+=`<input id=nm placeholder="Your name" value="${esc(me.name)}" maxlength=14 oninput="me.name=this.value">
-<button class=p onclick="host()">Host a game</button><input id=cd placeholder="Room code" maxlength=4 style="text-transform:uppercase"><button onclick="join()">Join a game</button><small>${S.err||""}</small>
-<hr style="opacity:.2;margin:18px 0">${standalone?"<small>✅ Installed</small>":`<button onclick="installApp()">📲 Install app</button>`}
-<button onclick="checkUpdate()">🔄 Check for updates</button><small>${S.msg||""}<br>Version ${VER} · ${Q.length} questions · ${CATS.length} categories</small>`;
-else if(v==="lobby"){h+=isHost?`<small>Share this code:</small><div class=code>${hs.code}</div>`:`<h2>Waiting for host…</h2>`;
-h+=`<h2>Players (${S.players.length})</h2>`+S.players.map(p=>`<div class=row>${esc(p.name)}</div>`).join("");
-if(isHost)h+=`<h2>Categories</h2><div class=chips>${CATS.map(c=>`<button class="${sel.has(c)?"on":""}" onclick="tog('${c}')">${c}</button>`).join("")}</div>
-<h2>Questions: ${nQ}</h2><input type=range min=5 max=30 step=5 value=${nQ} oninput="nQ=+this.value;render()" style="padding:0"><button class=p onclick="start()">Start game</button>`;}
-else if(v==="ready")h+=`<h2 style="text-align:center">Get ready!</h2><div class=code>${S.s}</div><p style="text-align:center"><small>${S.n} questions · faster answers score more</small></p>`;
-else if(v==="q"){const q=S.q;h=`<div class=cat>${q.cat} · ${q.i+1}/${q.n}</div><div class=bar id=bar style="width:100%"></div><h2>${esc(q.q)}</h2>`+
-q.opts.map((o,i)=>`<button class="opt ${S.done?(i===S.correct?"ok":(i===S.pick?"bad":"")):(i===S.pick?"on":"")}" ${S.done||S.pick!=null?"disabled":""} onclick="pick(${i})">${esc(o)}</button>`).join("")+
-(S.done?`<h2>${S.pick===S.correct?"✅ Correct!":"❌ Nope"}</h2>`+board(S.res):(S.cd?`<h2>⏳ Everyone's in! Revealing in ${S.cd}…</h2>`:(S.pick!=null?"<small>Locked in – waiting for others…</small>":"")));}
-else if(v==="end")h+=`<h2>🏆 Final results</h2>`+board(S.res,true)+(isHost?`<button class=p onclick="S.view='lobby';bc({t:'lobby',players:plist()});render()">Back to lobby</button>`:"");
-a.innerHTML=h}
+const cleanName=s=>String(s||"").trim().slice(0,14)||"Player";
 const myId=()=>isHost?"host":(peer&&peer.id);
 const rk=(r,p)=>1+r.filter(x=>x.score>p.score).length;
 const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
-const board=(r,fin)=>{const me=r.find(p=>p.id===myId()),k0=me&&rk(r,me);
-return (me?`<h2>${fin?"You finished":"You're"} ${ord(k0)} of ${r.length}${k0===1?" 🥇":""}</h2>`:"")+[...r].sort((a,b)=>b.score-a.score).map(p=>{const k=rk(r,p),ar=p.pr?(p.pr>k?" <span style=color:#2ecc71>▲</span>":p.pr<k?" <span style=color:#e74c3c>▼</span>":""):"";
+const board=(r,fin)=>{const me0=r.find(p=>p.id===myId()),k0=me0&&rk(r,me0);
+return (me0?`<h2>${fin?"You finished":"You're"} ${ord(k0)} of ${r.length}${k0===1?" 🥇":""}</h2>`:"")+[...r].sort((a,b)=>b.score-a.score).map(p=>{const k=rk(r,p),ar=p.pr?(p.pr>k?" <span style=color:#2ecc71>▲</span>":p.pr<k?" <span style=color:#e74c3c>▼</span>":""):"";
 return `<div class=row style="${p.id===myId()?"outline:2px solid var(--acc)":""}"><span>${k}. ${esc(p.name)}${ar}</span><span>${p.score}${p.d?` <small>+${p.d}</small>`:""}</span></div>`}).join("")};
 const plist=()=>Object.entries(hs.players).map(([id,p])=>({id,name:p.name,score:p.score,d:0}));
-function tog(c){sel.has(c)?sel.delete(c):sel.add(c);if(!sel.size)sel.add(c);render()}
-function nm(){me.name=($("nm").value||"Player").trim();return me.name}
+function render(){const a=$("app"),v=S.view;let h="<h1>🎉 Quiz Party</h1>";
+if(v==="home")h+=`<input id=nm placeholder="Your name" value="${esc(me.name)}" maxlength=14 oninput="me.name=this.value">
+<button class=p onclick="host()">Host a game</button><input id=cd placeholder="Room code" maxlength=4 style="text-transform:uppercase"><button onclick="join()">Join a game</button><small>${esc(S.err||"")}</small>
+<hr style="opacity:.2;margin:18px 0">${standalone?"<small>✅ Installed</small>":`<button onclick="installApp()">📲 Install app</button>`}
+<button onclick="checkUpdate()">🔄 Check for updates</button><small>${S.msg||""}<br>Version ${VER} · ${Q.length} questions · ${CATS.length} categories</small>`;
+else if(v==="lobby"){const pool=Q.filter(q=>sel.has(q[0])),fresh=pool.filter(q=>!seen.has(hq(q[1]))).length;
+h=`<button class=back onclick="leave()">← ${isHost?"Close lobby":"Leave lobby"}</button>`+h;
+h+=isHost?`<small>Share this code:</small><div class=code>${hs.code}</div>`:`<h2>Waiting for host…</h2>`;
+h+=`<h2>Players (${S.players.length})</h2>`+S.players.map(p=>`<div class=row><span>${esc(p.name)}${p.id===myId()?" <small>(you)</small>":""}</span></div>`).join("");
+h+=`<h2>Your name</h2><div class=nm><input id=nn value="${esc(me.name)}" maxlength=14 oninput="me.name=this.value"><button onclick="rename()">Save</button></div>`;
+if(isHost)h+=`<h2>Categories</h2><div class=chips><button onclick="selAll(1)">All</button><button onclick="selAll(0)">None</button>${CATS.map(c=>`<button class="${sel.has(c)?"on":""}" onclick="tog('${c}')">${c}</button>`).join("")}</div>
+<small>${fresh} of ${pool.length} questions not yet seen on this device</small> <button class=lite style="width:auto;padding:4px 10px;margin:0" onclick="resetSeen()">Reset</button>
+<h2>Questions</h2><div class=chips>${[10,15,20,30].map(n=>`<button class="${nQ===n?"on":""}" onclick="nQ=${n};render()">${n}</button>`).join("")}</div>
+<h2>Time per question</h2><div class=chips>${[15,25,40,60].map(n=>`<button class="${dur===n?"on":""}" onclick="dur=${n};render()">${n}s</button>`).join("")}</div>
+<button class=p onclick="start()">${sel.size?"Start game":"Pick a category"}</button>`;}
+else if(v==="ready")h+=`<h2 style="text-align:center">Get ready!</h2><div class=code>${S.s}</div><p style="text-align:center"><small>${S.n} questions · faster answers score more</small></p>`;
+else if(v==="q"){const q=S.q;h=`<div class=cat>${q.cat} · ${q.i+1}/${q.n}</div><div class=bar id=bar style="width:100%"></div><h2>${esc(q.q)}</h2>`+
+q.opts.map((o,i)=>`<button class="opt ${S.done?(i===S.correct?"ok":(i===S.pick?"bad":"")):(i===S.pick?"on":"")}" ${S.done||S.pick!=null?"disabled":""} onclick="pick(${i})">${esc(o)}</button>`).join("")+
+(S.done?`<h2>${S.pick===S.correct?"✅ Correct!":"❌ Nope"}</h2>`+board(S.res):(S.cd?`<h2>⏳ Everyone's in! Revealing in ${S.cd}…</h2>`:(S.pick!=null?"<small>Locked in – waiting for others…</small>":"")))+
+`<button class=lite onclick="if(confirm('${isHost?"End the game for everyone?":"Leave the game?"}'))leave()">Leave game</button>`;}
+else if(v==="end")h+=`<h2>🏆 Final results</h2>`+board(S.res,true)+(isHost?`<button class=p onclick="backToLobby()">Back to lobby</button>`:"")+`<button onclick="leave()">${isHost?"Close lobby":"Leave"}</button>`;
+a.innerHTML=h}
+function tog(c){sel.has(c)?sel.delete(c):sel.add(c);render()}
+function selAll(f){sel=new Set(f?CATS:[]);render()}
+function resetSeen(){seen=new Set();saveSeen();render()}
+function nm(){me.name=cleanName($("nm").value);LS.set("qp-name",me.name)}
+function rename(){me.name=cleanName(me.name);LS.set("qp-name",me.name);if(isHost){hs.players.host.name=me.name;S.players=plist();bc({t:"lobby",players:S.players})}else if(conns[0]&&conns[0].open)conns[0].send({t:"name",name:me.name})}
+// ---- leaving ----
+function reset(err){leaving=true;clearTimeout(hs.tm);clearTimeout(hs.nt);clearInterval(hs.cdt);clearInterval(hs.gst);clearInterval(S.iv);const cs=conns,p=peer;conns=[];peer=null;
+setTimeout(()=>{cs.forEach(c=>{try{c.close()}catch(e){}});try{p&&p.destroy()}catch(e){}},300);isHost=false;hs={};S={view:"home",err:err||""};render()}
+function leave(){try{if(isHost)conns.forEach(c=>c.open&&c.send({t:"closed"}));else if(conns[0]&&conns[0].open)conns[0].send({t:"leave"})}catch(e){}reset("")}
 // ---- host ----
-function host(){nm();isHost=true;const code=Math.random().toString(36).slice(2,6).toUpperCase().replace(/[01OI]/g,"X");
-peer=new Peer("qzparty-"+code);peer.on("error",e=>{S.view="home";S.err="Error: "+e.type;render()});
+function host(){nm();leaving=false;isHost=true;const code=Math.random().toString(36).slice(2,6).toUpperCase().replace(/[01OI]/g,"X");
+peer=new Peer("qzparty-"+code);peer.on("error",e=>{if(leaving)return;reset(e.type==="unavailable-id"?"Room code clash – try again":"Error: "+e.type)});
 peer.on("open",()=>{hs={code,players:{host:{name:me.name,score:0}},ans:{}};S={view:"lobby",players:plist()};render()});
-peer.on("connection",c=>{conns.push(c);c.on("data",m=>hostMsg(c.peer,m,c));
-c.on("close",()=>{conns=conns.filter(x=>x!==c);if(S.view==="lobby"){delete hs.players[c.peer];S.players=plist();bc({t:"lobby",players:S.players});render()}})})}
+peer.on("connection",c=>{conns.push(c);c.on("data",m=>hostMsg(c.peer,m,c));c.on("close",()=>removePlayer(c.peer))})}
 function bc(m){conns.forEach(c=>c.open&&c.send(m));on(m)}
-function hostMsg(id,m,c){if(m.t==="join"){if(S.view!=="lobby"){c.send({t:"busy"});return}hs.players[id]={name:m.name.slice(0,14),score:0};S.players=plist();bc({t:"lobby",players:S.players});render()}
+function hostMsg(id,m,c){
+if(m.t==="join"){if(hs.active||hs.starting||S.view!=="lobby"){c.send({t:"busy"});return}hs.players[id]={name:cleanName(m.name),score:0};S.players=plist();bc({t:"lobby",players:S.players})}
+else if(m.t==="name"){if(S.view==="lobby"&&hs.players[id]){hs.players[id].name=cleanName(m.name);S.players=plist();bc({t:"lobby",players:S.players})}}
+else if(m.t==="leave")removePlayer(id);
 else if(m.t==="ans")ansIn(id,m.i)}
-function start(){if(hs.starting)return;hs.deck=sh(Q.filter(q=>sel.has(q[0]))).slice(0,nQ);Object.values(hs.players).forEach(p=>p.score=0);hs.i=-1;if(hs.starting)return;hs.starting=true;let s=5;bc({t:"gs",s,n:hs.deck.length});hs.gst=setInterval(()=>{s--;if(s>0)bc({t:"gs",s,n:hs.deck.length});else{clearInterval(hs.gst);hs.starting=false;next()}},1000)}
-function next(){hs.i++;if(hs.i>=hs.deck.length){bc({t:"end",res:plist()});return}
-const [cat,q,o,c]=hs.deck[hs.i],opts=sh(o.map((x,i)=>[x,i==c]));hs.correct=opts.findIndex(x=>x[1]);hs.ans={};hs.t0=Date.now();hs.cdOn=false;hs.revealed=false;clearInterval(hs.cdt);
-bc({t:"q",cat,q,opts:opts.map(x=>x[0]),i:hs.i,n:hs.deck.length,dur:DUR});clearTimeout(hs.tm);hs.tm=setTimeout(reveal,DUR*1000+300)}
-function ansIn(id,i){if(hs.ans[id]!=null||hs.revealed)return;hs.ans[id]=[i,Date.now()];if(Object.keys(hs.ans).length>=Object.keys(hs.players).length&&!hs.cdOn){hs.cdOn=true;let s=3;bc({t:"cd",s});hs.cdt=setInterval(()=>{s--;if(s>0)bc({t:"cd",s});else reveal()},1000)}}
-function reveal(){clearTimeout(hs.tm);clearInterval(hs.cdt);if(hs.rev===hs.i)return;hs.rev=hs.i;hs.revealed=true;const pr={};if(hs.i>0)for(const id in hs.players)pr[id]=1+Object.values(hs.players).filter(x=>x.score>hs.players[id].score).length;
-for(const [id,p]of Object.entries(hs.players)){p.d=0;const a=hs.ans[id];if(a&&a[0]===hs.correct){p.d=500+Math.round(500*Math.max(0,1-(a[1]-hs.t0)/(DUR*1000)));p.score+=p.d}}
-bc({t:"rev",correct:hs.correct,res:Object.entries(hs.players).map(([id,p])=>({id,name:p.name,score:p.score,d:p.d,pr:pr[id]}))});setTimeout(next,4500)}
+function removePlayer(id){conns=conns.filter(x=>x.peer!==id);if(!hs.players||!hs.players[id])return;delete hs.players[id];delete hs.ans[id];
+if(S.view==="lobby"){S.players=plist();bc({t:"lobby",players:S.players})}else checkAll()}
+function backToLobby(){S.players=plist();bc({t:"lobby",players:S.players})}
+function start(){if(hs.starting||hs.active||!sel.size)return;
+const pool=Q.filter(q=>sel.has(q[0])),isSeen=q=>seen.has(hq(q[1]));
+hs.deck=sh(pool.filter(q=>!isSeen(q))).concat(sh(pool.filter(isSeen))).slice(0,nQ);
+hs.dur=dur;hs.rev=-1;Object.values(hs.players).forEach(p=>p.score=0);hs.i=-1;hs.starting=true;let s=5;bc({t:"gs",s,n:hs.deck.length});
+hs.gst=setInterval(()=>{s--;if(s>0)bc({t:"gs",s,n:hs.deck.length});else{clearInterval(hs.gst);hs.starting=false;next()}},1000)}
+function next(){hs.i++;if(hs.i>=hs.deck.length){hs.active=false;bc({t:"end",res:plist()});return}
+const [cat,q,o,c]=hs.deck[hs.i],opts=sh(o.map((x,i)=>[x,i==c]));hs.correct=opts.findIndex(x=>x[1]);hs.ans={};hs.t0=Date.now();hs.cdOn=false;hs.revealed=false;hs.active=true;clearInterval(hs.cdt);
+bc({t:"q",cat,q,opts:opts.map(x=>x[0]),i:hs.i,n:hs.deck.length,dur:hs.dur});clearTimeout(hs.tm);hs.tm=setTimeout(reveal,hs.dur*1000+300)}
+function ansIn(id,i){if(!hs.players[id]||hs.ans[id]!=null||hs.revealed||!hs.active)return;hs.ans[id]=[i,Date.now()];checkAll()}
+function checkAll(){const n=Object.keys(hs.players).length;if(hs.active&&!hs.revealed&&!hs.cdOn&&n&&Object.keys(hs.ans).length>=n){hs.cdOn=true;let s=3;bc({t:"cd",s});hs.cdt=setInterval(()=>{s--;if(s>0)bc({t:"cd",s});else reveal()},1000)}}
+function reveal(){clearTimeout(hs.tm);clearInterval(hs.cdt);if(hs.rev===hs.i)return;hs.rev=hs.i;hs.revealed=true;
+const pr={};if(hs.i>0)for(const id in hs.players)pr[id]=1+Object.values(hs.players).filter(x=>x.score>hs.players[id].score).length;
+for(const [id,p]of Object.entries(hs.players)){p.d=0;const a=hs.ans[id];if(a&&a[0]===hs.correct){p.d=500+Math.round(500*Math.max(0,1-(a[1]-hs.t0)/(hs.dur*1000)));p.score+=p.d}}
+bc({t:"rev",correct:hs.correct,res:Object.entries(hs.players).map(([id,p])=>({id,name:p.name,score:p.score,d:p.d,pr:pr[id]}))});hs.nt=setTimeout(next,4500)}
 // ---- client ----
-function join(){nm();const code=$("cd").value.trim().toUpperCase();if(code.length!==4)return;peer=new Peer();
-peer.on("error",e=>{S={view:"home",err:"Couldn't connect ("+e.type+")"};render()});
+function join(){nm();const code=$("cd").value.trim().toUpperCase();if(code.length!==4)return;leaving=false;peer=new Peer();
+peer.on("error",e=>{if(leaving)return;reset(e.type==="peer-unavailable"?"No game found with that code":"Couldn't connect ("+e.type+")")});
 peer.on("open",()=>{const c=peer.connect("qzparty-"+code,{reliable:true});conns=[c];
-c.on("open",()=>c.send({t:"join",name:me.name}));c.on("data",on);c.on("close",()=>{S={view:"home",err:"Disconnected from host"};render()})})}
+c.on("open",()=>c.send({t:"join",name:me.name}));c.on("data",on);c.on("close",()=>{if(!leaving)reset("Disconnected from host")})})}
 function on(m){if(m.t==="lobby"){S={view:"lobby",players:m.players}}
-else if(m.t==="busy"){S={view:"home",err:"Game already in progress"}}
-else if(m.t==="q"){S={view:"q",q:m,pick:null,done:false};tick(m.dur)}
+else if(m.t==="busy"){reset("Game already in progress");return}
+else if(m.t==="closed"){reset("The host closed the lobby");return}
 else if(m.t==="gs"){S={view:"ready",s:m.s,n:m.n}}
+else if(m.t==="q"){S={view:"q",q:m,pick:null,done:false};seen.add(hq(m.q));saveSeen();tick(m.dur)}
 else if(m.t==="cd"){S.cd=m.s}
 else if(m.t==="rev"){S.cd=0;S.done=true;S.correct=m.correct;S.res=m.res;clearInterval(S.iv)}
 else if(m.t==="end"){S={view:"end",res:m.res}}render()}
 function pick(i){S.pick=i;isHost?ansIn("host",i):conns[0].send({t:"ans",i});render()}
-function tick(d){clearInterval(S.iv);const t0=Date.now(),iv=S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
-const VER="v7",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
+function tick(d){clearInterval(S.iv);const t0=Date.now();S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
+// ---- install & update ----
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
-addEventListener("appinstalled",()=>{S.msg="Installed!";standaloneFix()});
-function standaloneFix(){if(S.view==="home")render()}
+addEventListener("appinstalled",()=>{S.msg="Installed!";if(S.view==="home")render()});
 async function installApp(){
 if(dp){dp.prompt();await dp.userChoice;dp=null;return}
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);

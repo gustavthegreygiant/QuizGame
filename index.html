@@ -75,8 +75,7 @@ else if(m.t==="rev"){S.done=true;S.correct=m.correct;S.res=m.res;clearInterval(S
 else if(m.t==="end"){S={view:"end",res:m.res}}render()}
 function pick(i){S.pick=i;isHost?ansIn("host",i):conns[0].send({t:"ans",i});render()}
 function tick(d){clearInterval(S.iv);const t0=Date.now(),iv=S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
-render();
-const VER="v2",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
+const VER="v3",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
 addEventListener("appinstalled",()=>{S.msg="Installed!";standaloneFix()});
 function standaloneFix(){if(S.view==="home")render()}
@@ -94,4 +93,5 @@ const go=()=>w.postMessage("skip");w.state==="installed"?go():w.addEventListener
 }catch(e){S.msg="Couldn't check (offline?)";render()}}
 if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{if(navigator.serviceWorker.controller)$("upd").style.display="block"})});
 navigator.serviceWorker.addEventListener("controllerchange",()=>{if(wantReload)location.reload()})}
+render();
 </script></body></html>

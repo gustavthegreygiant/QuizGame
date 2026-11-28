@@ -20,54 +20,19 @@ button.opt{text-align:left}button.ok{background:var(--ok);color:#000}button.bad{
 .chips button{display:inline-block;width:auto;padding:8px 12px;margin:3px}.chips .on{background:var(--acc);color:#000}
 small{opacity:.7}#upd{position:fixed;bottom:10px;left:10px;right:10px;display:none}
 </style></head><body>
-<div id="app"></div><button id="upd" class="p" onclick="location.reload()">Update ready – tap to reload</button>
+<div id="app"></div><button id="upd" class="p" onclick="checkUpdate();this.style.display='none'">Update available – tap to install</button>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="questions.js"></script>
 <script>
-// ===== QUESTION BANK: [category, question, [options], correctIndex] — add more freely =====
-const Q=[
-["Geography","Capital of Australia?",["Sydney","Canberra","Melbourne","Perth"],1],
-["Geography","Longest river in the world (commonly cited)?",["Amazon","Yangtze","Nile","Mississippi"],2],
-["Geography","Smallest country in the world?",["Monaco","Malta","Vatican City","San Marino"],2],
-["Geography","Largest hot desert?",["Gobi","Sahara","Kalahari","Arabian"],1],
-["Geography","Most populous country (2024)?",["India","USA","Indonesia","China"],0],
-["Geography","Which country has the most islands?",["Philippines","Sweden","Japan","Canada"],1],
-["Music","Which city were The Beatles from?",["London","Manchester","Liverpool","Dublin"],2],
-["Music","Strings on a standard guitar?",["4","5","6","7"],2],
-["Music","Who sang 'Thriller'?",["Prince","Michael Jackson","Stevie Wonder","Usher"],1],
-["Music","Lead singer of Queen?",["Freddie Mercury","Mick Jagger","Robert Plant","Bono"],0],
-["Music","How many keys on a standard piano?",["76","82","88","92"],2],
-["Music","Mozart's home country?",["Germany","Austria","Italy","Hungary"],1],
-["Science","Chemical symbol for gold?",["Ag","Au","Go","Gd"],1],
-["Science","Which planet is the Red Planet?",["Venus","Jupiter","Mars","Mercury"],2],
-["Science","Bones in an adult human body?",["186","206","226","256"],1],
-["Science","Powerhouse of the cell?",["Nucleus","Ribosome","Mitochondria","Golgi"],2],
-["Science","Hardest natural substance?",["Quartz","Diamond","Steel","Topaz"],1],
-["Science","Gas plants absorb from the air?",["Oxygen","Nitrogen","Carbon dioxide","Helium"],2],
-["History","First US president?",["Lincoln","Jefferson","Washington","Adams"],2],
-["History","Year World War II ended?",["1943","1945","1947","1950"],1],
-["History","Year the Berlin Wall fell?",["1985","1989","1991","1993"],1],
-["History","Year the Titanic sank?",["1905","1912","1918","1921"],1],
-["History","Ancient Romans spoke?",["Greek","Latin","Italian","Etruscan"],1],
-["History","Who painted the Mona Lisa?",["Michelangelo","Raphael","Leonardo da Vinci","Botticelli"],2],
-["Movies","Studio behind Toy Story?",["DreamWorks","Pixar","Illumination","Ghibli"],1],
-["Movies","Director of Jaws?",["Lucas","Spielberg","Scorsese","Cameron"],1],
-["Movies","Who played Jack in Titanic?",["Brad Pitt","Leonardo DiCaprio","Matt Damon","Tom Cruise"],1],
-["Movies","Who co-starred with Adam Sandler in 50 First Dates?",["Jennifer Aniston","Drew Barrymore","Cameron Diaz","Julia Roberts"],1],
-["Movies","Dorothy's dog in The Wizard of Oz?",["Toto","Benji","Beethoven","Lassie"],0],
-["Movies","'I'll be back' is from?",["Predator","Terminator","Rambo","Total Recall"],1],
-["Sports","2022 FIFA World Cup winner?",["France","Brazil","Argentina","Croatia"],2],
-["Sports","Players per basketball team on court?",["4","5","6","7"],1],
-["Sports","Marathon distance?",["38.195 km","40 km","42.195 km","45 km"],2],
-["Sports","Wimbledon is played on?",["Clay","Grass","Hard court","Carpet"],1],
-["Sports","How often are the Summer Olympics held?",["2 years","3 years","4 years","5 years"],2],
-["Sports","Sport of the Super Bowl?",["Baseball","American football","Hockey","Rugby"],1]];
 const CATS=[...new Set(Q.map(q=>q[0]))],DUR=15,$=s=>document.getElementById(s);
 let peer,conns=[],isHost=false,me={name:"",id:"host"},S={view:"home"},sel=new Set(CATS),nQ=10,hs={};
 const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function render(){const a=$("app"),v=S.view;let h="<h1>🎉 Quiz Party</h1>";
-if(v==="home")h+=`<input id=nm placeholder="Your name" value="${esc(me.name)}" maxlength=14>
-<button class=p onclick="host()">Host a game</button><input id=cd placeholder="Room code" maxlength=4 style="text-transform:uppercase"><button onclick="join()">Join a game</button><small>${S.err||""}</small>`;
+if(v==="home")h+=`<input id=nm placeholder="Your name" value="${esc(me.name)}" maxlength=14 oninput="me.name=this.value">
+<button class=p onclick="host()">Host a game</button><input id=cd placeholder="Room code" maxlength=4 style="text-transform:uppercase"><button onclick="join()">Join a game</button><small>${S.err||""}</small>
+<hr style="opacity:.2;margin:18px 0">${standalone?"<small>✅ Installed</small>":`<button onclick="installApp()">📲 Install app</button>`}
+<button onclick="checkUpdate()">🔄 Check for updates</button><small>${S.msg||""}<br>Version ${VER} · ${Q.length} questions · ${CATS.length} categories</small>`;
 else if(v==="lobby"){h+=isHost?`<small>Share this code:</small><div class=code>${hs.code}</div>`:`<h2>Waiting for host…</h2>`;
 h+=`<h2>Players (${S.players.length})</h2>`+S.players.map(p=>`<div class=row>${esc(p.name)}</div>`).join("");
 if(isHost)h+=`<h2>Categories</h2><div class=chips>${CATS.map(c=>`<button class="${sel.has(c)?"on":""}" onclick="tog('${c}')">${c}</button>`).join("")}</div>
@@ -111,5 +76,22 @@ else if(m.t==="end"){S={view:"end",res:m.res}}render()}
 function pick(i){S.pick=i;isHost?ansIn("host",i):conns[0].send({t:"ans",i});render()}
 function tick(d){clearInterval(S.iv);const t0=Date.now(),iv=S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
 render();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const w=r.installing;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)$("upd").style.display="block"})})});
+const VER="v2",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
+addEventListener("appinstalled",()=>{S.msg="Installed!";standaloneFix()});
+function standaloneFix(){if(S.view==="home")render()}
+async function installApp(){
+if(dp){dp.prompt();await dp.userChoice;dp=null;return}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+S.msg=ios?"On iPhone: tap the Share icon, then 'Add to Home Screen'.":"Open your browser menu and choose 'Install app' or 'Add to Home Screen'.";render()}
+async function checkUpdate(){
+if(!("serviceWorker"in navigator)){S.msg="Updates aren't supported in this browser.";render();return}
+S.msg="Checking…";render();
+try{const r=await navigator.serviceWorker.getRegistration();await r.update();const w=r.waiting||r.installing;
+if(!w){S.msg="You're up to date ✅";render();return}
+S.msg="Updating…";render();wantReload=true;
+const go=()=>w.postMessage("skip");w.state==="installed"?go():w.addEventListener("statechange",()=>{if(w.state==="installed")go()})
+}catch(e){S.msg="Couldn't check (offline?)";render()}}
+if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{if(navigator.serviceWorker.controller)$("upd").style.display="block"})});
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(wantReload)location.reload()})}
 </script></body></html>

@@ -22,7 +22,379 @@ small{opacity:.7}#upd{position:fixed;bottom:10px;left:10px;right:10px;display:no
 </style></head><body>
 <div id="app"></div><button id="upd" class="p" onclick="checkUpdate();this.style.display='none'">Update available – tap to install</button>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="questions.js"></script>
+<script>
+// ===== QUESTION BANK: [category, question, [options], correctIndex] — add more freely =====
+const Q=[
+["Geography","Capital of Australia?",["Sydney","Canberra","Melbourne","Perth"],1],
+["Geography","Longest river in the world (commonly cited)?",["Amazon","Yangtze","Nile","Mississippi"],2],
+["Geography","Smallest country in the world?",["Monaco","Malta","Vatican City","San Marino"],2],
+["Geography","Largest hot desert?",["Gobi","Sahara","Kalahari","Arabian"],1],
+["Geography","Most populous country (2024)?",["India","USA","Indonesia","China"],0],
+["Geography","Which country has the most islands?",["Philippines","Sweden","Japan","Canada"],1],
+["Music","Which city were The Beatles from?",["London","Manchester","Liverpool","Dublin"],2],
+["Music","Strings on a standard guitar?",["4","5","6","7"],2],
+["Music","Who sang 'Thriller'?",["Prince","Michael Jackson","Stevie Wonder","Usher"],1],
+["Music","Lead singer of Queen?",["Freddie Mercury","Mick Jagger","Robert Plant","Bono"],0],
+["Music","How many keys on a standard piano?",["76","82","88","92"],2],
+["Music","Mozart's home country?",["Germany","Austria","Italy","Hungary"],1],
+["Science","Chemical symbol for gold?",["Ag","Au","Go","Gd"],1],
+["Science","Which planet is the Red Planet?",["Venus","Jupiter","Mars","Mercury"],2],
+["Science","Bones in an adult human body?",["186","206","226","256"],1],
+["Science","Powerhouse of the cell?",["Nucleus","Ribosome","Mitochondria","Golgi"],2],
+["Science","Hardest natural substance?",["Quartz","Diamond","Steel","Topaz"],1],
+["Science","Gas plants absorb from the air?",["Oxygen","Nitrogen","Carbon dioxide","Helium"],2],
+["History","First US president?",["Lincoln","Jefferson","Washington","Adams"],2],
+["History","Year World War II ended?",["1943","1945","1947","1950"],1],
+["History","Year the Berlin Wall fell?",["1985","1989","1991","1993"],1],
+["History","Year the Titanic sank?",["1905","1912","1918","1921"],1],
+["History","Ancient Romans spoke?",["Greek","Latin","Italian","Etruscan"],1],
+["History","Who painted the Mona Lisa?",["Michelangelo","Raphael","Leonardo da Vinci","Botticelli"],2],
+["Movies","Studio behind Toy Story?",["DreamWorks","Pixar","Illumination","Ghibli"],1],
+["Movies","Director of Jaws?",["Lucas","Spielberg","Scorsese","Cameron"],1],
+["Movies","Who played Jack in Titanic?",["Brad Pitt","Leonardo DiCaprio","Matt Damon","Tom Cruise"],1],
+["Movies","Who co-starred with Adam Sandler in 50 First Dates?",["Jennifer Aniston","Drew Barrymore","Cameron Diaz","Julia Roberts"],1],
+["Movies","Dorothy's dog in The Wizard of Oz?",["Toto","Benji","Beethoven","Lassie"],0],
+["Movies","'I'll be back' is from?",["Predator","Terminator","Rambo","Total Recall"],1],
+["Sports","2022 FIFA World Cup winner?",["France","Brazil","Argentina","Croatia"],2],
+["Sports","Players per basketball team on court?",["4","5","6","7"],1],
+["Sports","Marathon distance?",["38.195 km","40 km","42.195 km","45 km"],2],
+["Sports","Wimbledon is played on?",["Clay","Grass","Hard court","Carpet"],1],
+["Sports","How often are the Summer Olympics held?",["2 years","3 years","4 years","5 years"],2],
+["Sports","Sport of the Super Bowl?",["Baseball","American football","Hockey","Rugby"],1]];
+
+// ===== MORE QUESTIONS (format: [question, CORRECT, wrong, wrong, wrong]; options are shuffled in-game) =====
+const A=(c,l)=>Q.push(...l.map(x=>[c,x[0],x.slice(1),0]));
+A("Geography",[
+["Capital of Canada?","Ottawa","Toronto","Vancouver","Montreal"],
+["Capital of Japan?","Tokyo","Kyoto","Osaka","Seoul"],
+["Largest ocean?","Pacific","Atlantic","Indian","Arctic"],
+["Largest country by area?","Russia","Canada","China","USA"],
+["Which country is shaped like a boot?","Italy","Greece","Spain","Chile"],
+["Highest mountain above sea level?","Mount Everest","K2","Kilimanjaro","Denali"],
+["Victoria Falls is on the Zambia border with which country?","Zimbabwe","Botswana","Namibia","Mozambique"],
+["Durban is in which South African province?","KwaZulu-Natal","Western Cape","Gauteng","Eastern Cape"]]);
+A("Music",[
+["Which band made the album 'Abbey Road'?","The Beatles","The Rolling Stones","Pink Floyd","The Who"],
+["Beyoncé was in which group?","Destiny's Child","TLC","Spice Girls","Fifth Harmony"],
+["Yo-Yo Ma plays which instrument?","Cello","Violin","Viola","Double bass"],
+["Known as the 'King of Rock and Roll'?","Elvis Presley","Chuck Berry","Little Richard","Buddy Holly"],
+["Who sang 'Shape of You'?","Ed Sheeran","Sam Smith","Harry Styles","Shawn Mendes"],
+["Which genre originated in Jamaica?","Reggae","Salsa","Jazz","Country"],
+["Who made the hit 'Jerusalema'?","Master KG","Black Coffee","Cassper Nyovest","Distruction Boyz"]]);
+A("Science",[
+["Chemical formula for table salt?","NaCl","KCl","NaOH","CaCO3"],
+["Planet closest to the Sun?","Mercury","Venus","Earth","Mars"],
+["Largest organ of the human body?","Skin","Liver","Lungs","Heart"],
+["Most abundant gas in Earth's atmosphere?","Nitrogen","Oxygen","Carbon dioxide","Argon"],
+["Who developed the theory of relativity?","Albert Einstein","Isaac Newton","Niels Bohr","Galileo"],
+["Speed of light is about?","300,000 km/s","30,000 km/s","3,000,000 km/s","3,000 km/s"],
+["Universal donor blood type?","O negative","AB positive","A positive","B negative"]]);
+A("History",[
+["First person to walk on the Moon?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","John Glenn"],
+["South Africa's first democratically elected president?","Nelson Mandela","F. W. de Klerk","Thabo Mbeki","Jacob Zuma"],
+["Year of the first Moon landing?","1969","1965","1972","1975"],
+["Who built the Colosseum?","The Romans","The Greeks","The Ottomans","The Byzantines"],
+["Britain's wartime Prime Minister from 1940 to 1945?","Winston Churchill","Neville Chamberlain","Clement Attlee","Anthony Eden"],
+["The French Revolution began in?","1789","1776","1804","1815"],
+["Who sailed to the Americas in 1492 for Spain?","Christopher Columbus","Vasco da Gama","Ferdinand Magellan","Marco Polo"]]);
+A("Movies",[
+["Who played Harry Potter in the films?","Daniel Radcliffe","Rupert Grint","Tom Felton","Elijah Wood"],
+["Which film features Simba?","The Lion King","Madagascar","Tarzan","Bambi"],
+["Who directed Titanic?","James Cameron","Steven Spielberg","Christopher Nolan","Ridley Scott"],
+["First non-English film to win Best Picture?","Parasite","Roma","Amélie","Life Is Beautiful"],
+["Who plays Iron Man in the MCU?","Robert Downey Jr.","Chris Evans","Chris Hemsworth","Mark Ruffalo"],
+["Which film stars Brad Pitt?","Fight Club","Gladiator","Titanic","Forrest Gump"]]);
+A("Sports",[
+["Most FIFA World Cup wins?","Brazil","Germany","Italy","Argentina"],
+["Who won the 2023 Rugby World Cup?","South Africa","New Zealand","England","France"],
+["Usain Bolt is famous in which sport?","Athletics","Swimming","Cycling","Boxing"],
+["Points for a try in rugby union?","5","3","7","2"],
+["Michael Phelps is famous in?","Swimming","Gymnastics","Rowing","Diving"],
+["Which Grand Slam is played on clay in Paris?","French Open","Wimbledon","US Open","Australian Open"]]);
+A("Food & Drink",[
+["Main ingredient of guacamole?","Avocado","Tomato","Pea","Lime"],
+["Sushi comes from which country?","Japan","China","Korea","Thailand"],
+["Rice-shaped pasta?","Orzo","Penne","Fusilli","Farfalle"],
+["Most expensive spice by weight?","Saffron","Cinnamon","Paprika","Turmeric"],
+["Spiced minced meat dish with an egg topping?","Bobotie","Bunny chow","Boerewors","Potjiekos"],
+["Bunny chow originated in which city?","Durban","Cape Town","Johannesburg","Pretoria"],
+["Drink made from fermented tea?","Kombucha","Kefir","Mead","Sake"],
+["Cheese in a traditional Greek salad?","Feta","Mozzarella","Cheddar","Brie"],
+["Main ingredient of hummus?","Chickpeas","Lentils","Black beans","Peanuts"]]);
+A("Animals & Nature",[
+["Largest land animal?","African elephant","White rhino","Hippo","Giraffe"],
+["Fastest land animal?","Cheetah","Lion","Pronghorn","Greyhound"],
+["How many legs does a spider have?","8","6","10","12"],
+["Which mammal lays eggs?","Platypus","Bat","Dolphin","Sloth"],
+["Tallest animal?","Giraffe","Elephant","Ostrich","Camel"],
+["Flightless bird that lives in Antarctica?","Penguin","Ostrich","Kiwi","Emu"],
+["Largest animal ever?","Blue whale","Whale shark","Sperm whale","Elephant seal"],
+["Which is NOT one of Africa's Big Five?","Giraffe","Lion","Leopard","Buffalo"],
+["A group of lions is called a?","Pride","Pack","Herd","Troop"]]);
+A("Technology",[
+["Who co-founded Microsoft?","Bill Gates","Steve Jobs","Mark Zuckerberg","Larry Page"],
+["HTML stands for?","HyperText Markup Language","High Transfer Machine Language","HyperText Machine Language","Home Tool Markup Language"],
+["CPU stands for?","Central Processing Unit","Computer Personal Unit","Central Program Utility","Core Processing Utility"],
+["Which language styles web pages?","CSS","Python","SQL","Java"],
+["Year the first iPhone launched?","2007","2004","2010","2012"],
+["Bluetooth is named after?","A Viking king","A colour","A dental company","A Greek god"],
+["Who owns Instagram?","Meta","Google","Snap","Microsoft"],
+["Which company develops Android?","Google","Apple","Microsoft","Nokia"]]);
+A("Art & Literature",[
+["Who wrote Romeo and Juliet?","William Shakespeare","Charles Dickens","Jane Austen","Geoffrey Chaucer"],
+["Who painted 'The Starry Night'?","Vincent van Gogh","Claude Monet","Pablo Picasso","Salvador Dalí"],
+["Who wrote the Harry Potter books?","J.K. Rowling","J.R.R. Tolkien","Roald Dahl","Suzanne Collins"],
+["Who wrote '1984'?","George Orwell","Aldous Huxley","Ray Bradbury","H.G. Wells"],
+["Who wrote 'Long Walk to Freedom'?","Nelson Mandela","Desmond Tutu","Steve Biko","Trevor Noah"],
+["Picasso co-founded which movement?","Cubism","Impressionism","Surrealism","Pop Art"],
+["Who sculpted 'David'?","Michelangelo","Donatello","Bernini","Rodin"],
+["In which city is the Louvre?","Paris","London","Rome","Madrid"]]);
+A("TV & Pop Culture",[
+["How many main characters are in Friends?","6","5","4","7"],
+["Which show features Walter White?","Breaking Bad","The Wire","Dexter","Ozark"],
+["Which show features a girl called Eleven?","Stranger Things","Dark","The OA","Black Mirror"],
+["Homer Simpson's wife?","Marge","Lisa","Maggie","Patty"],
+["Batman's home city?","Gotham","Metropolis","Star City","Central City"],
+["Which show features the Iron Throne?","Game of Thrones","The Witcher","Vikings","The Rings of Power"],
+["Which Johannesburg-born comedian hosted The Daily Show?","Trevor Noah","Jon Stewart","Jimmy Kimmel","Seth Meyers"],
+["Where does SpongeBob live?","A pineapple","A conch shell","A rock","A boot"],
+["Mario's brother?","Luigi","Wario","Toad","Yoshi"]]);
+A("Space",[
+["Largest planet?","Jupiter","Saturn","Neptune","Uranus"],
+["Which galaxy is Earth in?","Milky Way","Andromeda","Triangulum","Whirlpool"],
+["Which planet has the most prominent rings?","Saturn","Jupiter","Mars","Venus"],
+["Earth's natural satellite?","The Moon","Phobos","Titan","Europa"],
+["First human in space?","Yuri Gagarin","Neil Armstrong","Alan Shepard","Buzz Aldrin"],
+["Closest star to Earth?","The Sun","Proxima Centauri","Sirius","Betelgeuse"],
+["Earth orbits the Sun in about?","365 days","30 days","180 days","24 hours"],
+["Which planet has the Great Red Spot?","Jupiter","Mars","Saturn","Neptune"]]);
+
+// ===== ROUND 3: DEEPER QUESTIONS + NEW CATEGORIES =====
+A("Geography",[
+["Which country spans the most time zones, counting overseas territories?","France","Russia","USA","United Kingdom"],
+["Lake Baikal, the world's deepest lake, is in which country?","Russia","Mongolia","Kazakhstan","China"],
+["Capital of Kazakhstan?","Astana","Almaty","Tashkent","Bishkek"],
+["Which strait separates Europe from Africa at the western end of the Mediterranean?","Strait of Gibraltar","Bosphorus","Strait of Hormuz","Strait of Malacca"],
+["The Atacama Desert, one of the driest places on Earth, is mainly in?","Chile","Peru","Argentina","Bolivia"]]);
+A("Music",[
+["Who composed 'The Four Seasons'?","Antonio Vivaldi","J.S. Bach","George Handel","Joseph Haydn"],
+["Which Pink Floyd album has a prism on its cover?","The Dark Side of the Moon","Wish You Were Here","The Wall","Animals"],
+["'Ode to Joy' is in which Beethoven symphony?","The Ninth","The Fifth","The Third","The Seventh"],
+["Which musician pioneered Afrobeat?","Fela Kuti","King Sunny Adé","Burna Boy","Hugh Masekela"],
+["A waltz is usually in which time signature?","3/4","4/4","6/8","2/4"],
+["Which Miles Davis album is the best-selling jazz record of all time (commonly cited)?","Kind of Blue","Bitches Brew","Sketches of Spain","Birth of the Cool"]]);
+A("Science",[
+["Most abundant element in the universe?","Hydrogen","Helium","Oxygen","Carbon"],
+["Who discovered penicillin?","Alexander Fleming","Louis Pasteur","Joseph Lister","Marie Curie"],
+["In DNA, which base pairs with adenine?","Thymine","Cytosine","Guanine","Uracil"],
+["The SI unit of force is the?","Newton","Joule","Pascal","Watt"],
+["The ozone layer sits mainly in which atmospheric layer?","Stratosphere","Troposphere","Mesosphere","Thermosphere"],
+["Who created the periodic table in 1869?","Dmitri Mendeleev","John Dalton","Niels Bohr","Antoine Lavoisier"]]);
+A("History",[
+["Who was defeated at the Battle of Waterloo in 1815?","Napoleon Bonaparte","Louis XVI","Frederick the Great","Charlemagne"],
+["Which treaty formally ended WWI with Germany?","Treaty of Versailles","Treaty of Westphalia","Treaty of Vienna","Treaty of Paris"],
+["Shaka was king of which people?","Zulu","Xhosa","Sotho","Ndebele"],
+["Who was the first Roman emperor?","Augustus","Julius Caesar","Nero","Constantine"],
+["The Cuban Missile Crisis happened in?","1962","1956","1968","1971"],
+["The Magna Carta was sealed in?","1215","1066","1415","1348"]]);
+A("Movies",[
+["Who directed Pulp Fiction?","Quentin Tarantino","Martin Scorsese","The Coen Brothers","David Fincher"],
+["'Here's looking at you, kid' is from?","Casablanca","Gone with the Wind","Citizen Kane","The Maltese Falcon"],
+["Who directed The Godfather?","Francis Ford Coppola","Martin Scorsese","Brian De Palma","Stanley Kubrick"],
+["In 2001: A Space Odyssey, what is the computer called?","HAL 9000","Skynet","WOPR","Mother"],
+["Which South African film won the Oscar for Best Foreign Language Film?","Tsotsi","District 9","Yesterday","Skoonheid"],
+["Who directed Oppenheimer?","Christopher Nolan","Denis Villeneuve","Ridley Scott","Martin Scorsese"]]);
+A("Sports",[
+["Who scored the 'Hand of God' goal?","Diego Maradona","Pelé","Lionel Messi","Zinedine Zidane"],
+["Who has won the most men's Grand Slam singles titles (to 2024)?","Novak Djokovic","Rafael Nadal","Roger Federer","Pete Sampras"],
+["Who captained South Africa to the 1995 Rugby World Cup?","Francois Pienaar","Siya Kolisi","John Smit","Victor Matfield"],
+["In golf, one under par on a hole is called a?","Birdie","Eagle","Bogey","Albatross"],
+["Which jersey does the Tour de France leader wear?","Yellow","Green","Polka dot","White"],
+["How many balls are in a standard cricket over?","6","4","8","5"]]);
+A("Food & Drink",[
+["Paella originated in which country?","Spain","Italy","Portugal","Mexico"],
+["Miso is made mainly from fermented?","Soybeans","Rice only","Seaweed","Fish"],
+["A Tarte Tatin is traditionally made with?","Apples","Pears","Plums","Peaches"],
+["Which rice is typically used for risotto?","Arborio","Basmati","Jasmine","Wild rice"],
+["Umami is?","The fifth basic taste","A Japanese knife","A cooking method","A type of seaweed"],
+["Kimchi is a staple of which cuisine?","Korean","Japanese","Thai","Vietnamese"]]);
+A("Animals & Nature",[
+["How many hearts does an octopus have?","3","1","2","4"],
+["Which land animal has the longest pregnancy?","Elephant","Giraffe","Rhino","Hippo"],
+["A baby kangaroo is called a?","Joey","Cub","Pup","Kit"],
+["Which bird has the largest wingspan?","Wandering albatross","Andean condor","Bald eagle","Pelican"],
+["Largest living big cat species?","Tiger","Lion","Jaguar","Leopard"],
+["The axolotl is a type of?","Salamander","Lizard","Frog","Newt"]]);
+A("Technology",[
+["Who is considered the first computer programmer?","Ada Lovelace","Alan Turing","Grace Hopper","Charles Babbage"],
+["Who invented the World Wide Web?","Tim Berners-Lee","Vint Cerf","Bill Gates","Linus Torvalds"],
+["Who created the Linux kernel?","Linus Torvalds","Richard Stallman","Dennis Ritchie","Ken Thompson"],
+["The 'S' in HTTPS stands for?","Secure","Server","Standard","Simple"],
+["The binary number 1010 equals what in decimal?","10","8","12","5"],
+["Which company created the Swift programming language?","Apple","Google","Microsoft","Mozilla"]]);
+A("Art & Literature",[
+["Who wrote 'One Hundred Years of Solitude'?","Gabriel García Márquez","Jorge Luis Borges","Pablo Neruda","Isabel Allende"],
+["Who wrote 'Things Fall Apart'?","Chinua Achebe","Wole Soyinka","Ngũgĩ wa Thiong'o","Ben Okri"],
+["Who painted 'The Persistence of Memory'?","Salvador Dalí","René Magritte","Max Ernst","Joan Miró"],
+["Who is credited with writing 'The Odyssey'?","Homer","Virgil","Sophocles","Ovid"],
+["Who wrote 'Crime and Punishment'?","Fyodor Dostoevsky","Leo Tolstoy","Anton Chekhov","Nikolai Gogol"],
+["Which South African won the 1991 Nobel Prize in Literature?","Nadine Gordimer","J.M. Coetzee","Alan Paton","André Brink"]]);
+A("TV & Pop Culture",[
+["Which sitcom is set at the Dunder Mifflin paper company?","The Office","Parks and Recreation","Brooklyn Nine-Nine","Scrubs"],
+["Who created The Simpsons?","Matt Groening","Seth MacFarlane","Trey Parker","Mike Judge"],
+["Squid Game is from which country?","South Korea","Japan","China","Thailand"],
+["What is the coffee shop called in Friends?","Central Perk","Monk's Cafe","Cheers","Luke's Diner"],
+["Money Heist (La Casa de Papel) was originally in which language?","Spanish","Portuguese","Italian","French"],
+["Sheldon Cooper is a character in which show?","The Big Bang Theory","How I Met Your Mother","Community","Two and a Half Men"]]);
+A("Space",[
+["Which planet has the shortest day?","Jupiter","Earth","Mars","Mercury"],
+["Which space telescope launched in December 2021?","James Webb","Hubble","Kepler","Spitzer"],
+["First artificial satellite?","Sputnik 1","Explorer 1","Vostok 1","Apollo 1"],
+["Which Saturn moon has a thick atmosphere?","Titan","Enceladus","Europa","Triton"],
+["The boundary around a black hole is called the?","Event horizon","Singularity","Accretion disk","Photon sphere"],
+["Sunlight takes about how long to reach Earth?","8 minutes","8 seconds","1 hour","1 day"]]);
+A("Africa",[
+["Which country was historically known as Abyssinia?","Ethiopia","Eritrea","Sudan","Somalia"],
+["Which country is entirely surrounded by South Africa?","Lesotho","Eswatini","Botswana","Namibia"],
+["Highest mountain in Africa?","Kilimanjaro","Mount Kenya","Mount Stanley","Toubkal"],
+["Capital of Nigeria?","Abuja","Lagos","Kano","Ibadan"],
+["Largest country in Africa by area?","Algeria","DR Congo","Sudan","Libya"],
+["Which city is South Africa's legislative capital?","Cape Town","Pretoria","Bloemfontein","Johannesburg"],
+["Timbuktu is in which country?","Mali","Niger","Mauritania","Chad"],
+["Largest lake in Africa by area?","Lake Victoria","Lake Tanganyika","Lake Malawi","Lake Chad"]]);
+A("Language & Words",[
+["Most spoken native language in the world?","Mandarin Chinese","English","Spanish","Hindi"],
+["Most common letter in English text?","E","A","T","S"],
+["A word that reads the same backwards is a?","Palindrome","Anagram","Acronym","Homonym"],
+["'Carpe diem' means?","Seize the day","Live forever","Time flies","Be happy"],
+["isiZulu belongs to which language family?","Bantu","Indo-European","Afro-Asiatic","Austronesian"],
+["'Sawubona' is a Zulu greeting meaning?","Hello (I see you)","Thank you","Goodbye","Welcome"]]);
+A("Maths & Logic",[
+["Next prime number after 7?","11","9","13","10"],
+["1, 1, 2, 3, 5, 8, … what comes next?","13","11","12","14"],
+["What is 2 to the power of 10?","1024","512","2048","1000"],
+["Roman numeral for 50?","L","C","X","D"],
+["A googol is?","1 followed by 100 zeros","1 followed by 10 zeros","1 followed by 1000 zeros","A million million"],
+["What is 15% of 200?","30","15","20","25"]]);
+A("Mythology & Religion",[
+["Greek god of the sea?","Poseidon","Zeus","Hades","Apollo"],
+["Thor is the Norse god of?","Thunder","War","Fire","The sea"],
+["In Hinduism, which member of the Trimurti is the destroyer?","Shiva","Vishnu","Brahma","Ganesha"],
+["Which Roman god matches the Greek Zeus?","Jupiter","Mars","Neptune","Apollo"],
+["Where did the Greek gods live?","Mount Olympus","Mount Ida","Mount Parnassus","Mount Etna"],
+["The Hindu festival of lights is?","Diwali","Holi","Eid","Navratri"]]);
+
+// ===== ROUND 4: EVEN MORE QUESTIONS + 4 NEW CATEGORIES =====
+A("Geography",[
+["Which river flows through Baghdad?","Tigris","Euphrates","Nile","Jordan"],
+["Capital of Turkey?","Ankara","Istanbul","Izmir","Bursa"],
+["Which is the smallest continent by land area?","Australia (Oceania)","Europe","Antarctica","South America"],
+["Mount Kilimanjaro is in which country?","Tanzania","Kenya","Uganda","Ethiopia"]]);
+A("Music",[
+["Which band released 'A Night at the Opera'?","Queen","Led Zeppelin","Genesis","Yes"],
+["Who wrote 'Bohemian Rhapsody'?","Freddie Mercury","Brian May","Roger Taylor","John Deacon"],
+["How many symphonies did Beethoven complete?","9","5","7","12"],
+["The lowest male singing voice is?","Bass","Tenor","Baritone","Alto"]]);
+A("Science",[
+["Chemical symbol for sodium?","Na","So","S","Sd"],
+["How many chromosomes do humans normally have?","46","44","48","23"],
+["The study of fungi is called?","Mycology","Botany","Entomology","Ornithology"],
+["What type of energy is stored in a battery?","Chemical","Kinetic","Nuclear","Thermal"]]);
+A("History",[
+["Which ancient wonder still stands today?","Great Pyramid of Giza","Colossus of Rhodes","Hanging Gardens of Babylon","Lighthouse of Alexandria"],
+["First woman to fly solo across the Atlantic?","Amelia Earhart","Bessie Coleman","Jean Batten","Amy Johnson"],
+["The Soweto uprising happened in?","1976","1960","1985","1990"],
+["Whose tomb did Howard Carter discover in 1922?","Tutankhamun","Ramses II","Khufu","Akhenaten"]]);
+A("Movies",[
+["Which film features the ship the Black Pearl?","Pirates of the Caribbean","Hook","Treasure Planet","Master and Commander"],
+["Who played the Joker in The Dark Knight?","Heath Ledger","Joaquin Phoenix","Jared Leto","Jack Nicholson"],
+["Who voices Woody in Toy Story?","Tom Hanks","Tim Allen","Billy Crystal","Robin Williams"],
+["Who directed The Lord of the Rings films?","Peter Jackson","George Lucas","Sam Raimi","Guillermo del Toro"]]);
+A("Sports",[
+["Players on a rugby union team on the field?","15","13","11","7"],
+["Which city hosted the 2016 Summer Olympics?","Rio de Janeiro","Beijing","London","Tokyo"],
+["Who has won the most Olympic gold medals?","Michael Phelps","Usain Bolt","Carl Lewis","Mark Spitz"],
+["Perfect score in ten-pin bowling?","300","200","250","400"]]);
+A("Food & Drink",[
+["Main ingredient of traditional pesto?","Basil","Parsley","Spinach","Coriander"],
+["Marzipan is made mainly from?","Almonds","Cashews","Pistachios","Hazelnuts"],
+["What is biltong?","Dried cured meat","Dried fruit","Smoked fish","A type of sausage"],
+["Couscous is made from?","Wheat semolina","Rice","Corn","Barley"]]);
+A("Animals & Nature",[
+["The only mammal capable of true flight?","Bat","Flying squirrel","Sugar glider","Flying lemur"],
+["A group of crows is called a?","Murder","Flock","Parliament","Pack"],
+["Largest species of penguin?","Emperor","King","Gentoo","Adélie"],
+["Whose fingerprints are very similar to humans'?","Koala","Chimpanzee","Gorilla","Otter"]]);
+A("Technology",[
+["USB stands for?","Universal Serial Bus","Unified System Bus","Universal Storage Block","United Serial Bridge"],
+["RAM stands for?","Random Access Memory","Rapid Action Memory","Read Access Module","Remote Access Memory"],
+["Google was founded in?","1998","1995","2001","2004"],
+["Which company makes the PlayStation?","Sony","Nintendo","Microsoft","Sega"]]);
+A("Art & Literature",[
+["Who wrote 'The Great Gatsby'?","F. Scott Fitzgerald","Ernest Hemingway","John Steinbeck","William Faulkner"],
+["Who painted the Sistine Chapel ceiling?","Michelangelo","Raphael","Leonardo da Vinci","Caravaggio"],
+["Who wrote 'To Kill a Mockingbird'?","Harper Lee","Toni Morrison","Maya Angelou","Flannery O'Connor"],
+["Who wrote 'Cry, the Beloved Country'?","Alan Paton","Nadine Gordimer","J.M. Coetzee","Athol Fugard"]]);
+A("TV & Pop Culture",[
+["What is The Simpsons' hometown called?","Springfield","Shelbyville","Quahog","Langley Falls"],
+["How many seasons did Friends run?","10","8","9","12"],
+["Which anime follows Goku?","Dragon Ball","Naruto","One Piece","Bleach"],
+["Who is the Mother of Dragons in Game of Thrones?","Daenerys Targaryen","Cersei Lannister","Arya Stark","Sansa Stark"]]);
+A("Space",[
+["Which planet rotates on its side?","Uranus","Neptune","Saturn","Mars"],
+["Which mission first landed humans on the Moon?","Apollo 11","Apollo 13","Gemini 4","Apollo 8"],
+["Hottest planet in our solar system?","Venus","Mercury","Mars","Jupiter"],
+["Which NASA rover landed on Mars in 2021?","Perseverance","Curiosity","Opportunity","Spirit"]]);
+A("Africa",[
+["Most populous country in Africa?","Nigeria","Ethiopia","Egypt","DR Congo"],
+["Capital of Kenya?","Nairobi","Mombasa","Kampala","Dodoma"],
+["'Mosi-oa-Tunya', 'the smoke that thunders', is which waterfall?","Victoria Falls","Tugela Falls","Blue Nile Falls","Kalambo Falls"],
+["Capital of Ghana?","Accra","Kumasi","Lagos","Dakar"]]);
+A("Language & Words",[
+["'Ubuntu' roughly means?","I am because we are","Peace and quiet","Strength in numbers","Land of the free"],
+["The study of word origins is called?","Etymology","Entomology","Phonetics","Syntax"],
+["Which language uses the Cyrillic alphabet?","Russian","Polish","Greek","Turkish"],
+["'Hakuna matata' in Swahili means?","No worries","Good morning","Thank you","Welcome home"]]);
+A("Maths & Logic",[
+["Square root of 169?","13","12","14","11"],
+["What is 0! (zero factorial)?","1","0","Undefined","Infinity"],
+["The only even prime number?","2","4","0","6"],
+["Interior angles of a quadrilateral add up to?","360°","180°","270°","540°"]]);
+A("Mythology & Religion",[
+["Greek goddess of wisdom?","Athena","Hera","Aphrodite","Artemis"],
+["Odin's eight-legged horse is called?","Sleipnir","Fenrir","Jörmungandr","Huginn"],
+["Which mythical creature has snakes for hair?","Medusa","Hydra","Scylla","Siren"],
+["How many labours did Heracles perform?","12","10","7","9"]]);
+A("Human Body",[
+["How many chambers does the human heart have?","4","2","3","5"],
+["Which vitamin does skin make from sunlight?","Vitamin D","Vitamin C","Vitamin A","Vitamin B12"],
+["Longest bone in the human body?","Femur","Tibia","Humerus","Spine"],
+["Normal human body temperature is about?","37 °C","35 °C","39 °C","40 °C"],
+["Smallest bone in the human body?","Stapes (in the ear)","Hyoid","Patella","Coccyx"],
+["Which blood cells help fight infection?","White blood cells","Red blood cells","Platelets","Plasma"]]);
+A("Inventions & Discoveries",[
+["Who is credited with inventing the telephone?","Alexander Graham Bell","Thomas Edison","Nikola Tesla","Guglielmo Marconi"],
+["Who introduced movable-type printing to Europe?","Johannes Gutenberg","William Caxton","Leonardo da Vinci","Martin Luther"],
+["Who made the first powered airplane flight in 1903?","The Wright brothers","Louis Blériot","Charles Lindbergh","Alberto Santos-Dumont"],
+["Who developed the first widely used polio vaccine?","Jonas Salk","Louis Pasteur","Edward Jenner","Alexander Fleming"],
+["Who invented dynamite?","Alfred Nobel","Robert Oppenheimer","Ascanio Sobrero","Nikola Tesla"],
+["Who is famous for the practical electric light bulb?","Thomas Edison","Michael Faraday","Alessandro Volta","James Watt"]]);
+A("Brands & Business",[
+["Which company was founded by Jeff Bezos?","Amazon","Alibaba","eBay","Walmart"],
+["Which Swedish company sells flat-pack furniture?","IKEA","H&M","Volvo","Spotify"],
+["Which coffee chain has a green mermaid logo?","Starbucks","Costa","Dunkin'","Tim Hortons"],
+["Which company owns the Mini Cooper brand?","BMW","Ford","Volkswagen","Toyota"],
+["Which company makes Galaxy phones?","Samsung","Huawei","Xiaomi","LG"],
+["Which carmaker's logo has three diamonds?","Mitsubishi","Toyota","Renault","Citroën"]]);
+A("Famous People",[
+["Who is known as the 'Father of the Nation' in India?","Mahatma Gandhi","Jawaharlal Nehru","B. R. Ambedkar","Subhas Chandra Bose"],
+["First female Prime Minister of the United Kingdom?","Margaret Thatcher","Theresa May","Liz Truss","Indira Gandhi"],
+["Which South African archbishop won the 1984 Nobel Peace Prize?","Desmond Tutu","Allan Boesak","Trevor Huddleston","Albert Luthuli"],
+["Which British monarch reigned for 70 years?","Queen Elizabeth II","Queen Victoria","George III","Henry VIII"],
+["Who has won the most Ballon d'Or awards?","Lionel Messi","Cristiano Ronaldo","Johan Cruyff","Michel Platini"],
+["Who won the Nobel Peace Prize in 2014 as a teenage activist?","Malala Yousafzai","Greta Thunberg","Wangari Maathai","Ellen Johnson Sirleaf"]]);
+
+</script>
 <script>
 const CATS=[...new Set(Q.map(q=>q[0]))],DUR=15,$=s=>document.getElementById(s);
 let peer,conns=[],isHost=false,me={name:"",id:"host"},S={view:"home"},sel=new Set(CATS),nQ=10,hs={};
@@ -83,7 +455,7 @@ else if(m.t==="rev"){S.cd=0;S.done=true;S.correct=m.correct;S.res=m.res;clearInt
 else if(m.t==="end"){S={view:"end",res:m.res}}render()}
 function pick(i){S.pick=i;isHost?ansIn("host",i):conns[0].send({t:"ans",i});render()}
 function tick(d){clearInterval(S.iv);const t0=Date.now(),iv=S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
-const VER="v5",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
+const VER="v7",standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;let dp,wantReload=false;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
 addEventListener("appinstalled",()=>{S.msg="Installed!";standaloneFix()});
 function standaloneFix(){if(S.view==="home")render()}
@@ -94,6 +466,8 @@ S.msg=ios?"On iPhone: tap the Share icon, then 'Add to Home Screen'.":"Open your
 async function checkUpdate(){
 if(!("serviceWorker"in navigator)){S.msg="Updates aren't supported in this browser.";render();return}
 S.msg="Checking…";render();
+try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/const VER="(v\d+)"/);
+if(m&&m[1]!==VER){S.msg="New version "+m[1]+" found – reloading…";render();await fetch(location.pathname,{cache:"reload"});await fetch("index.html",{cache:"reload"});setTimeout(()=>location.reload(),500);return}}catch(e){}
 try{const r=await navigator.serviceWorker.getRegistration();await r.update();const w=r.waiting||r.installing;
 if(!w){S.msg="You're up to date ✅";render();return}
 S.msg="Updating…";render();wantReload=true;

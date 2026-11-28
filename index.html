@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1340">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Quiz Party</title>
+<style>
+:root{--bg:#1b1340;--card:#2a1f5e;--acc:#ffb703;--ok:#2ecc71;--bad:#e74c3c;--tx:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;padding:20px 0}h1{text-align:center;font-size:34px;margin:10px 0}h2{margin:8px 0}
+button,input{font:inherit;border-radius:14px;border:0;padding:14px;width:100%;margin:6px 0}
+input{background:#fff;color:#000;text-align:center;text-transform:none}
+button{background:var(--card);color:var(--tx);border:2px solid #4b3a9a}button.p{background:var(--acc);color:#000;font-weight:700;border:0}
+button.opt{text-align:left}button.ok{background:var(--ok);color:#000}button.bad{background:var(--bad)}
+.row{display:flex;justify-content:space-between;padding:8px 12px;background:var(--card);border-radius:10px;margin:4px 0}
+.code{font-size:54px;letter-spacing:8px;text-align:center;font-weight:800;color:var(--acc)}
+.bar{height:8px;background:var(--acc);border-radius:4px;transition:width .2s linear}.cat{color:var(--acc);font-weight:700}
+.chips button{display:inline-block;width:auto;padding:8px 12px;margin:3px}.chips .on{background:var(--acc);color:#000}
+small{opacity:.7}#upd{position:fixed;bottom:10px;left:10px;right:10px;display:none}
+</style></head><body>
+<div id="app"></div><button id="upd" class="p" onclick="location.reload()">Update ready – tap to reload</button>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// ===== QUESTION BANK: [category, question, [options], correctIndex] — add more freely =====
+const Q=[
+["Geography","Capital of Australia?",["Sydney","Canberra","Melbourne","Perth"],1],
+["Geography","Longest river in the world (commonly cited)?",["Amazon","Yangtze","Nile","Mississippi"],2],
+["Geography","Smallest country in the world?",["Monaco","Malta","Vatican City","San Marino"],2],
+["Geography","Largest hot desert?",["Gobi","Sahara","Kalahari","Arabian"],1],
+["Geography","Most populous country (2024)?",["India","USA","Indonesia","China"],0],
+["Geography","Which country has the most islands?",["Philippines","Sweden","Japan","Canada"],1],
+["Music","Which city were The Beatles from?",["London","Manchester","Liverpool","Dublin"],2],
+["Music","Strings on a standard guitar?",["4","5","6","7"],2],
+["Music","Who sang 'Thriller'?",["Prince","Michael Jackson","Stevie Wonder","Usher"],1],
+["Music","Lead singer of Queen?",["Freddie Mercury","Mick Jagger","Robert Plant","Bono"],0],
+["Music","How many keys on a standard piano?",["76","82","88","92"],2],
+["Music","Mozart's home country?",["Germany","Austria","Italy","Hungary"],1],
+["Science","Chemical symbol for gold?",["Ag","Au","Go","Gd"],1],
+["Science","Which planet is the Red Planet?",["Venus","Jupiter","Mars","Mercury"],2],
+["Science","Bones in an adult human body?",["186","206","226","256"],1],
+["Science","Powerhouse of the cell?",["Nucleus","Ribosome","Mitochondria","Golgi"],2],
+["Science","Hardest natural substance?",["Quartz","Diamond","Steel","Topaz"],1],
+["Science","Gas plants absorb from the air?",["Oxygen","Nitrogen","Carbon dioxide","Helium"],2],
+["History","First US president?",["Lincoln","Jefferson","Washington","Adams"],2],
+["History","Year World War II ended?",["1943","1945","1947","1950"],1],
+["History","Year the Berlin Wall fell?",["1985","1989","1991","1993"],1],
+["History","Year the Titanic sank?",["1905","1912","1918","1921"],1],
+["History","Ancient Romans spoke?",["Greek","Latin","Italian","Etruscan"],1],
+["History","Who painted the Mona Lisa?",["Michelangelo","Raphael","Leonardo da Vinci","Botticelli"],2],
+["Movies","Studio behind Toy Story?",["DreamWorks","Pixar","Illumination","Ghibli"],1],
+["Movies","Director of Jaws?",["Lucas","Spielberg","Scorsese","Cameron"],1],
+["Movies","Who played Jack in Titanic?",["Brad Pitt","Leonardo DiCaprio","Matt Damon","Tom Cruise"],1],
+["Movies","Who co-starred with Adam Sandler in 50 First Dates?",["Jennifer Aniston","Drew Barrymore","Cameron Diaz","Julia Roberts"],1],
+["Movies","Dorothy's dog in The Wizard of Oz?",["Toto","Benji","Beethoven","Lassie"],0],
+["Movies","'I'll be back' is from?",["Predator","Terminator","Rambo","Total Recall"],1],
+["Sports","2022 FIFA World Cup winner?",["France","Brazil","Argentina","Croatia"],2],
+["Sports","Players per basketball team on court?",["4","5","6","7"],1],
+["Sports","Marathon distance?",["38.195 km","40 km","42.195 km","45 km"],2],
+["Sports","Wimbledon is played on?",["Clay","Grass","Hard court","Carpet"],1],
+["Sports","How often are the Summer Olympics held?",["2 years","3 years","4 years","5 years"],2],
+["Sports","Sport of the Super Bowl?",["Baseball","American football","Hockey","Rugby"],1]];
+const CATS=[...new Set(Q.map(q=>q[0]))],DUR=15,$=s=>document.getElementById(s);
+let peer,conns=[],isHost=false,me={name:"",id:"host"},S={view:"home"},sel=new Set(CATS),nQ=10,hs={};
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){const a=$("app"),v=S.view;let h="<h1>🎉 Quiz Party</h1>";
+if(v==="home")h+=`<input id=nm placeholder="Your name" value="${esc(me.name)}" maxlength=14>
+<button class=p onclick="host()">Host a game</button><input id=cd placeholder="Room code" maxlength=4 style="text-transform:uppercase"><button onclick="join()">Join a game</button><small>${S.err||""}</small>`;
+else if(v==="lobby"){h+=isHost?`<small>Share this code:</small><div class=code>${hs.code}</div>`:`<h2>Waiting for host…</h2>`;
+h+=`<h2>Players (${S.players.length})</h2>`+S.players.map(p=>`<div class=row>${esc(p.name)}</div>`).join("");
+if(isHost)h+=`<h2>Categories</h2><div class=chips>${CATS.map(c=>`<button class="${sel.has(c)?"on":""}" onclick="tog('${c}')">${c}</button>`).join("")}</div>
+<h2>Questions: ${nQ}</h2><input type=range min=5 max=30 step=5 value=${nQ} oninput="nQ=+this.value;render()" style="padding:0"><button class=p onclick="start()">Start game</button>`;}
+else if(v==="q"){const q=S.q;h=`<div class=cat>${q.cat} · ${q.i+1}/${q.n}</div><div class=bar id=bar style="width:100%"></div><h2>${esc(q.q)}</h2>`+
+q.opts.map((o,i)=>`<button class="opt ${S.done?(i===S.correct?"ok":(i===S.pick?"bad":"")):(i===S.pick?"on":"")}" ${S.done||S.pick!=null?"disabled":""} onclick="pick(${i})">${esc(o)}</button>`).join("")+
+(S.done?`<h2>${S.pick===S.correct?"✅ Correct!":"❌ Nope"}</h2>`+board(S.res):(S.pick!=null?"<small>Locked in – waiting for others…</small>":""));}
+else if(v==="end")h+=`<h2>🏆 Final results</h2>`+board(S.res)+(isHost?`<button class=p onclick="S.view='lobby';bc({t:'lobby',players:plist()});render()">Back to lobby</button>`:"");
+a.innerHTML=h}
+const board=r=>[...r].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class=row><span>${i+1}. ${esc(p.name)}</span><span>${p.score}${p.d?` <small>+${p.d}</small>`:""}</span></div>`).join("");
+const plist=()=>Object.values(hs.players).map(p=>({name:p.name,score:p.score,d:0}));
+function tog(c){sel.has(c)?sel.delete(c):sel.add(c);if(!sel.size)sel.add(c);render()}
+function nm(){me.name=($("nm").value||"Player").trim();return me.name}
+// ---- host ----
+function host(){nm();isHost=true;const code=Math.random().toString(36).slice(2,6).toUpperCase().replace(/[01OI]/g,"X");
+peer=new Peer("qzparty-"+code);peer.on("error",e=>{S.view="home";S.err="Error: "+e.type;render()});
+peer.on("open",()=>{hs={code,players:{host:{name:me.name,score:0}},ans:{}};S={view:"lobby",players:plist()};render()});
+peer.on("connection",c=>{conns.push(c);c.on("data",m=>hostMsg(c.peer,m,c));
+c.on("close",()=>{conns=conns.filter(x=>x!==c);if(S.view==="lobby"){delete hs.players[c.peer];S.players=plist();bc({t:"lobby",players:S.players});render()}})})}
+function bc(m){conns.forEach(c=>c.open&&c.send(m));on(m)}
+function hostMsg(id,m,c){if(m.t==="join"){if(S.view!=="lobby"){c.send({t:"busy"});return}hs.players[id]={name:m.name.slice(0,14),score:0};S.players=plist();bc({t:"lobby",players:S.players});render()}
+else if(m.t==="ans")ansIn(id,m.i)}
+function start(){hs.deck=sh(Q.filter(q=>sel.has(q[0]))).slice(0,nQ);Object.values(hs.players).forEach(p=>p.score=0);hs.i=-1;next()}
+function next(){hs.i++;if(hs.i>=hs.deck.length){bc({t:"end",res:plist()});return}
+const [cat,q,o,c]=hs.deck[hs.i],opts=sh(o.map((x,i)=>[x,i==c]));hs.correct=opts.findIndex(x=>x[1]);hs.ans={};hs.t0=Date.now();
+bc({t:"q",cat,q,opts:opts.map(x=>x[0]),i:hs.i,n:hs.deck.length,dur:DUR});clearTimeout(hs.tm);hs.tm=setTimeout(reveal,DUR*1000+300)}
+function ansIn(id,i){if(hs.ans[id]!=null||hs.revealed)return;hs.ans[id]=[i,Date.now()];if(Object.keys(hs.ans).length>=Object.keys(hs.players).length)reveal()}
+function reveal(){clearTimeout(hs.tm);if(hs.rev===hs.i)return;hs.rev=hs.i;
+for(const [id,p]of Object.entries(hs.players)){p.d=0;const a=hs.ans[id];if(a&&a[0]===hs.correct){p.d=500+Math.round(500*Math.max(0,1-(a[1]-hs.t0)/(DUR*1000)));p.score+=p.d}}
+bc({t:"rev",correct:hs.correct,res:Object.values(hs.players).map(p=>({name:p.name,score:p.score,d:p.d}))});setTimeout(next,4500)}
+// ---- client ----
+function join(){nm();const code=$("cd").value.trim().toUpperCase();if(code.length!==4)return;peer=new Peer();
+peer.on("error",e=>{S={view:"home",err:"Couldn't connect ("+e.type+")"};render()});
+peer.on("open",()=>{const c=peer.connect("qzparty-"+code,{reliable:true});conns=[c];
+c.on("open",()=>c.send({t:"join",name:me.name}));c.on("data",on);c.on("close",()=>{S={view:"home",err:"Disconnected from host"};render()})})}
+function on(m){if(m.t==="lobby"){S={view:"lobby",players:m.players}}
+else if(m.t==="busy"){S={view:"home",err:"Game already in progress"}}
+else if(m.t==="q"){S={view:"q",q:m,pick:null,done:false};tick(m.dur)}
+else if(m.t==="rev"){S.done=true;S.correct=m.correct;S.res=m.res;clearInterval(S.iv)}
+else if(m.t==="end"){S={view:"end",res:m.res}}render()}
+function pick(i){S.pick=i;isHost?ansIn("host",i):conns[0].send({t:"ans",i});render()}
+function tick(d){clearInterval(S.iv);const t0=Date.now(),iv=S.iv=setInterval(()=>{const b=$("bar");if(!b)return;b.style.width=Math.max(0,100-(Date.now()-t0)/d/10)+"%"},200)}
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const w=r.installing;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)$("upd").style.display="block"})})});
+</script></body></html>
